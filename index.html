@@ -4,111 +4,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=2.0,minimum-scale=1.0,user-scalable=yes">
 
 <link rel="manifest" href="manifest.json">
-<title>MyPage｜デモこども園</title>
-<script src=https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js defer></script>
+<title>https://jeffonesignal.github.io｜デモこども園</title>
+
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(function(OneSignal) {
-    OneSignal.init({
-      appId: "6970c1c2-d726-4426-ac3b-b029c0fc0bce",
-      safari_web_id: "web.onesignal.auto.235723f6-f2ef-49f2-bb5e-e966332d4e54",
-      autoResubscribe: true,
-      notifyButton: {
-        enable: true, /* Required to use the Subscription Bell */
-        // size: 'medium', /* One of 'small', 'medium', or 'large' */
-        // theme: 'default', /* One of 'default' (red-white) or 'inverse" (white-red) */
-        // position: 'bottom-right', /* Either 'bottom-left' or 'bottom-right' */
-        // offset: {
-        //     bottom: '0px',
-        //     left: '0px', /* Only applied if bottom-left */
-        //     right: '0px' /* Only applied if bottom-right */
-        // },
-        // showCredit: false, /* Hide the OneSignal logo */
-        // text: {
-        //     'tip.state.unsubscribed': 'Subscribe to notifications',
-        //     'tip.state.subscribed': "You're subscribed to notifications",
-        //     'tip.state.blocked': "You've blocked notifications",
-        //     'message.prenotify': 'Click to subscribe to notifications',
-        //     'message.action.subscribed': "Thanks for subscribing!",
-        //     'message.action.resubscribed': "You're subscribed to notifications",
-        //     'message.action.unsubscribed': "You won't receive notifications again",
-        //     'dialog.main.title': 'Manage Site Notifications',
-        //     'dialog.main.button.subscribe': 'SUBSCRIBE',
-        //     'dialog.main.button.unsubscribe': 'UNSUBSCRIBE',
-        //     'dialog.blocked.title': 'Unblock Notifications',
-        //     'dialog.blocked.message': "Follow these instructions to allow notifications:"
-        // }
-      },
-      // webhooks: {
-      //   cors: false, // Defaults to false if omitted
-      //   'notification.willDisplay': 'https://webhook.site/d04a69f7-5114-4e98-b69f-f31ceb790f2c',
-      //   'notification.clicked': 'https://webhook.site/d04a69f7-5114-4e98-b69f-f31ceb790f2c', 
-      //   'notification.dismissed': 'https://webhook.site/d04a69f7-5114-4e98-b69f-f31ceb790f2c'
-      // },
-      serviceWorkerParam: { scope: "/web/" },
-      serviceWorkerPath: "web/OneSignalSDKWorker.js",
-      // Your other init options here
-      promptOptions: {
-        
-        // customlink: {
-        //   enabled: true, /* Required to use the Custom Link */
-        //   style: "button", /* Has value of 'button' or 'link' */
-        //   size: "medium", /* One of 'small', 'medium', or 'large' */
-        //   color: {
-        //     button: '#E12D30', /* Color of the button background if style = "button" */
-        //     text: '#FFFFFF', /* Color of the prompt's text */
-        //   },
-        //   text: {
-        //     subscribe: "Subscribe to push notifications", /* Prompt's text when not subscribed */
-        //     unsubscribe: "Unsubscribe from push notifications", /* Prompt's text when subscribed */
-        //     explanation: "Get updates from all sorts of things that matter to you", /* Optional text appearing before the prompt button */
-        //   },
-        //   unsubscribeEnabled: true, /* Controls whether the prompt is visible after subscription */
-        // },
-        slidedown: {
-          prompts: [
-            {
-              autoPrompt: false,
-              text: {
-                actionMessage: "The callout asking the user to opt-in. Up to 90 characters.",
-                acceptButton: "Triggers the opt-in. Up to 15 characters.",
-                cancelButton: "Cancels opt-in. Up to 15 characters."
-              }
-            }
-          ]
-        }
-      }// promptOptions
 
-    //end of init  
-    });
-  });
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function(OneSignal) {
+await OneSignal.init({
+appId: "6970c1c2-d726-4426-ac3b-b029c0fc0bce",
+});
+});
 
-  // const addTag = (()=>{
-  //   console.log("{ test: 1 }");
-  //   alert("tag added");
-  //   if(OneSignal) OneSignal.User.addTag("test", "1");
-  // });
-
-  const promptSlide = (()=>{
-    console.log("prompt slide");
-    if(OneSignal) OneSignal.Slidedown.promptPush();
-  });
-
-  // const addEmail = (()=>{
-  //   console.log("add email");
-  //   if(OneSignal) OneSignal.User.addEmail("jeffreychen@onesignal.com");
-  // });
-
-  // const emailPrompt = (()=>{
-  //   console.log("add email");
-  //   if(OneSignal) OneSignal.Slidedown.promptEmail();
-  // });
-
-  // function promptListener() {
-  //   console.log(`permission prompt dispslayed event: ${event}`);
-  // }
-
-  // if(OneSignal) OneSignal.Notifications.addEventListener("permissionPromptDisplay", promptListener);
+const promptSlide = (()=>{
+  console.log("prompt slide");
+  if(OneSignal) OneSignal.Slidedown.promptPush();
+});
 </script>
 <!-- <style>
     #onesignal-bell-container.onesignal-reset .onesignal-bell-launcher.onesignal-bell-launcher-bottom-right.onesignal-bell-launcher-md .onesignal-bell-launcher-message {
