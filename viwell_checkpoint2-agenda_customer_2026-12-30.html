@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viwell and OneSignal: Checkpoint 2</title>
+<style>
+:root{--ink:#1d2433;--muted:#5d6678;--line:#d7dce6;--paper:#f3f5f9;--surface:#fff;--accent:#3d4ed8;--soft:#eef0fd;}
+@media (prefers-color-scheme:dark){:root{--ink:#e7eaf2;--muted:#a2abbd;--line:#333b4d;--paper:#12151c;--surface:#1a1e28;--accent:#93a0ff;--soft:#232a45;}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:36px 16px 72px}
+.eyebrow{font:600 12px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:.3em 0 .2em}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:18px 0 6px}
+.meta{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.lede{color:var(--muted);margin:0 0 4px}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.flow{background:var(--soft);border-radius:10px;padding:12px 14px;margin:8px 0 12px;font:13.5px/1.7 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);margin-left:6px;vertical-align:middle}
+.agenda{display:grid;grid-template-columns:110px 1fr;gap:6px 14px}
+.agenda b{color:var(--accent)}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:13px}
+@media print{body{background:#fff}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Viwell and OneSignal · Guided Onboarding</div>
+  <h1>Checkpoint 2</h1>
+  <div class="meta">Wednesday 30 December 2026 · 3:00pm SGT / 11:00am UAE · 30 minutes</div>
+
+  <div class="card">
+    <h2>Agenda</h2>
+    <div class="agenda">
+      <b>0 to 5 min</b><span>Where we are, and your five use cases</span>
+      <b>5 to 15 min</b><span>The sign-up Journey for users who installed but haven't signed up</span>
+      <b>15 to 25 min</b><span>User data, email with Mixpanel cohorts, and measurement</span>
+      <b>25 to 30 min</b><span>Owners, dates, and Checkpoint 3</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>1. Journeys <span class="tag">your main focus</span></h2>
+    <p class="lede">Sign-up nudges, WhatsApp, and messaging driven by Custom Events.</p>
+
+    <h3>Proposed flows, for discussion</h3>
+    <p>These are starting points. The steps and timings are suggestions to adjust together.</p>
+
+    <b>a. Sign-up nudge for users who installed but haven't signed up</b>
+    <div class="flow">Entry        to be agreed: a Custom Event or a segment
+→ Wait 1 hour   → In-app message 1: why sign up
+→ Wait 1 day    → Push 1: reminder
+→ Wait 2 days   → In-app message 2: different content
+→ Wait 3 days   → Push 2: last reminder
+→ End
+Exit at any point when the user signs up (signup_completed)</div>
+    <ul>
+      <li>In-app messages come first because they can be shown to users who have not allowed notifications. Push steps are skipped for those users.</li>
+      <li>An in-app message appears on the user's next session, and each one is shown once per user.</li>
+    </ul>
+
+    <b>b. Upgrade to redeem coins</b>
+    <div class="flow">Entry        coins_earned, above a minimum coin balance
+→ Wait 1 hour   → Push: "You have {balance} coins. Upgrade to redeem them."
+→ Wait 2 days   → In-app message: same offer
+→ End
+A new coins_earned event restarts the Journey with the latest balance</div>
+
+    <b>c. Event promotion, with a WhatsApp step</b>
+    <div class="flow">Entry        a segment of users to invite
+→ Push: event announcement
+→ Wait 1 day    → Webhook: WhatsApp message through your server
+→ Wait 2 days   → In-app message: reminder
+→ End
+Exit when the user joins the event (event_joined)</div>
+
+    <h3>Questions for you</h3>
+    <ol>
+      <li>When you asked about "the order in which to show the prompts", did you mean the push permission prompt, or the sequence of sign-up messages?</li>
+      <li>Does the app currently ask for push permission at launch?</li>
+      <li>How would you like users to enter the sign-up Journey: a Custom Event sent once per install, or a segment? A Journey uses one or the other.</li>
+      <li>How should we reach people who installed earlier and never signed up?</li>
+      <li>Can your developers send a signup_completed event when sign-up finishes?</li>
+      <li>Does the suggested sequence and timing suit you, or would you like fewer or more nudges?</li>
+      <li>Which Journey should follow the sign-up nudge?</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>2. More user data in OneSignal for personalisation</h2>
+    <h3>Proposed, for discussion</h3>
+    <ul>
+      <li>Start with a small set of tags, beginning with coin balance. Plan type (free or paid) would let the upgrade message target the right users.</li>
+      <li>Tags can be set from your backend through the API, or from the app with addTags after login.</li>
+      <li>Use tags for a user's current state, and Custom Events for things a user has just done.</li>
+      <li>Build up to five to ten tags, each tied to a message you plan to send.</li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Which tags would you like in the first set?</li>
+      <li>Will the tags be set from your backend or from the app, and who will own this?</li>
+      <li>What names would you like to use for the tags?</li>
+      <li>What are your three existing tags (company, office, dfc_trial_2026) used for?</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>3. Starting email with Mixpanel cohorts</h2>
+    <h3>Proposed, for discussion</h3>
+    <ul>
+      <li>Confirm that each email subscription sits under the same External ID that Mixpanel uses.</li>
+      <li>Export one small cohort from Mixpanel and check that it appears in OneSignal as a segment.</li>
+      <li>Send a first test email to that cohort before anything larger.</li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Is the user's email added after OneSignal.login is called?</li>
+      <li>How is it added: the SDK's addEmail method, or the API?</li>
+      <li>Have you synced a Mixpanel cohort to OneSignal yet?</li>
+      <li>What is the first email you would like to send, and when?</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>4. Measurement framework in Mixpanel</h2>
+    <p class="lede">Your OneSignal message events are already delivered to Mixpanel, and your External ID matches your Mixpanel user ID. The dashboard is built in Mixpanel.</p>
+    <h3>Proposed, for discussion</h3>
+    <ul>
+      <li>Send a test message to a known user, then check that user's activity feed in Mixpanel for the OneSignal events.</li>
+      <li>Check that the User ID Property selected in Mixpanel's OneSignal connector holds your backend user ID.</li>
+      <li>Optional: Event Streams for specific campaigns, such as the sign-up nudges, sent to your own endpoint and filtered by template.</li>
+    </ul>
+    <h3>About OneSignal.logout</h3>
+    <ul>
+      <li>Calling it at sign-out clears the previous user from the device, which matters when more than one person uses the same device.</li>
+      <li>The device then has no External ID until the next login, so its message events will not match a Mixpanel user during that time.</li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Do you see OneSignal events on user profiles in Mixpanel today?</li>
+      <li>Which User ID Property is selected in the Mixpanel connector?</li>
+      <li>Do your users share devices?</li>
+      <li>Would Event Streams be useful for measuring the sign-up nudges?</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>5. Monthly activity report</h2>
+    <p class="lede">Outside what OneSignal provides. OneSignal does not calculate the figures or generate the report.</p>
+    <ul>
+      <li>User data reaches OneSignal as tags set from your app or backend. It cannot come from Mixpanel through the integration.</li>
+      <li>We recommend keeping the latest data in your backend.</li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Do you still plan to send this through OneSignal?</li>
+      <li>If so, by email or push?</li>
+      <li>Who receives it: each app user, or the employer?</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>What we'd like to agree today</h2>
+    <ul>
+      <li>An owner and a date for each change on your developers' side</li>
+      <li>How users enter the sign-up Journey</li>
+      <li>The first set of tags and Custom Events</li>
+      <li>A date for Checkpoint 3, proposed for the week of 21 to 27 January</li>
+    </ul>
+  </div>
+
+  <footer>Proposed flows and timings are suggestions for discussion and have not been tested on your app. Your team builds and configures; OneSignal guides, reviews and helps unblock. Jeff · support+jeff@onesignal.com</footer>
+</div>
+</body>
+</html>
