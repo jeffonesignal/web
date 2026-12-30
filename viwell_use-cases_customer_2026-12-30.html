@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viwell and OneSignal: Use cases after Checkpoint 2</title>
+<style>
+:root{--ink:#1d2433;--muted:#5d6678;--line:#d7dce6;--paper:#f3f5f9;--surface:#fff;--accent:#3d4ed8;--soft:#eef0fd;}
+@media (prefers-color-scheme:dark){:root{--ink:#e7eaf2;--muted:#a2abbd;--line:#333b4d;--paper:#12151c;--surface:#1a1e28;--accent:#93a0ff;--soft:#232a45;}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:36px 16px 72px}
+.eyebrow{font:600 12px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.15;margin:.3em 0 .2em}
+h2{font-size:19px;margin:0 0 6px}
+h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:18px 0 6px}
+h4{font-size:15px;margin:16px 0 4px}
+.meta{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
+.lede{color:var(--muted);margin:0 0 4px}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+a{color:var(--accent)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--soft);border-radius:5px;padding:1px 5px}
+.flow{background:var(--soft);border-radius:10px;padding:12px 14px;margin:8px 0 12px;font:13.5px/1.7 ui-monospace,Menlo,monospace;white-space:pre-wrap}
+.tag{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);margin-left:6px;vertical-align:middle}
+.toc{columns:2;column-gap:28px;padding-left:20px}
+.toc li{break-inside:avoid}
+.toc ul{padding-left:18px}
+@media (max-width:600px){.toc{columns:1}}
+.anchor{margin-left:8px;font-size:13px;text-decoration:none;color:var(--muted);opacity:0}
+h2:hover .anchor,h4:hover .anchor,.anchor:focus{opacity:1}
+[id]{scroll-margin-top:16px}
+:target{outline:2px solid var(--accent);outline-offset:6px;border-radius:10px}
+footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:var(--muted);font-size:13px}
+@media print{body{background:#fff}.card{break-inside:avoid}.anchor{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Viwell and OneSignal · Guided Onboarding</div>
+  <h1>Use cases after Checkpoint 2</h1>
+  <div class="meta">Following our call on Wednesday 30 December 2026</div>
+
+  <div class="card" id="contents">
+    <h2>Contents</h2>
+    <ol class="toc">
+      <li><a href="#journeys">Journeys</a>
+        <ul>
+          <li><a href="#journey-signup">Sign-up nudge</a></li>
+          <li><a href="#journey-coins">Upgrade to redeem coins</a></li>
+          <li><a href="#journey-event">Event promotion with WhatsApp</a></li>
+          <li><a href="#whatsapp">WhatsApp phone numbers</a></li>
+          <li><a href="#one-time-sends">One-time sends</a></li>
+        </ul>
+      </li>
+      <li><a href="#user-data">More user data for personalisation</a></li>
+      <li><a href="#email">Email with Mixpanel cohorts</a></li>
+      <li><a href="#measurement">Measurement framework</a></li>
+      <li><a href="#monthly-report">Monthly activity report</a></li>
+      <li><a href="#next-steps">Next steps</a></li>
+    </ol>
+  </div>
+
+  <div class="card" id="journeys">
+    <h2>1. Journeys <span class="tag">your main focus</span><a class="anchor" href="#journeys" aria-label="Link to this section">#</a></h2>
+    <p class="lede">Sign-up nudges, WhatsApp, and messaging driven by Custom Events.</p>
+
+    <h3>Proposed flows</h3>
+    <p>These are starting points. The steps and timings are suggestions to adjust together.</p>
+
+    <h4 id="journey-signup">a. Sign-up nudge for users who installed but haven't signed up<a class="anchor" href="#journey-signup" aria-label="Link to this section">#</a></h4>
+    <div class="flow">Entry        to be agreed: a Custom Event or a segment
+→ Wait 1 hour   → In-app message 1: why sign up
+→ Wait 1 day    → Push 1: reminder
+→ Wait 2 days   → In-app message 2: different content
+→ Wait 3 days   → Push 2: last reminder
+→ End
+Exit at any point when the user signs up (signup_completed)</div>
+    <ul>
+      <li>In-app messages come first because they can be shown to users who have not allowed notifications. Push steps are skipped for those users.</li>
+      <li>An in-app message appears on the user's next session, and each one is shown once per user.</li>
+    </ul>
+
+    <h4 id="journey-coins">b. Upgrade to redeem coins<a class="anchor" href="#journey-coins" aria-label="Link to this section">#</a></h4>
+    <div class="flow">Entry        coins_earned, above a minimum coin balance
+→ Wait 1 hour   → Push: "You have {balance} coins. Upgrade to redeem them."
+→ Wait 2 days   → In-app message: same offer
+→ End
+Exit         coins_earned</div>
+    <ul>
+      <li>Setting <code>coins_earned</code> as both the entry and the exit event means a new event restarts the Journey with the latest balance.</li>
+    </ul>
+
+    <h4 id="journey-event">c. Event promotion, with a WhatsApp step<a class="anchor" href="#journey-event" aria-label="Link to this section">#</a></h4>
+    <div class="flow">Entry        a segment of users to invite
+→ Push: event announcement
+→ Wait 1 day    → Webhook: WhatsApp message through your server,
+                  using the WhatsApp_number data tag
+→ Wait 2 days   → In-app message: reminder
+→ End
+Exit when the user joins the event (event_joined)</div>
+
+    <h4 id="whatsapp">WhatsApp phone numbers<a class="anchor" href="#whatsapp" aria-label="Link to this section">#</a></h4>
+    <ul>
+      <li>WhatsApp messages are sent through a Journey webhook.</li>
+      <li>We recommend storing the number as a data tag on each user, for example <code>WhatsApp_number</code>, in E.164 format without the + sign.</li>
+      <li>In the webhook, the "to" field is set to <code>{{user.tags.WhatsApp_number}}</code>.</li>
+      <li>You can start with the phone numbers you already hold: your backend can set each one as the tag.</li>
+      <li><a href="https://documentation.onesignal.com/docs/en/sending-whatsapp-messages-via-journey-webhooks">Send WhatsApp messages via Journey webhooks</a></li>
+    </ul>
+
+    <h4 id="one-time-sends">One-time sends<a class="anchor" href="#one-time-sends" aria-label="Link to this section">#</a></h4>
+    <ul>
+      <li>One-time sends also go through a Journey, using a segment as the entry.</li>
+      <li>With a Mixpanel cohort, a One-Time Export sends a fixed list of the users who qualify at that moment. Mixpanel does not update it in OneSignal afterwards.</li>
+      <li>A Journey cannot be paused. To stop new users entering while users already inside finish, change the entry segment to one with no users and untick "Exit when user no longer matches the audience conditions".</li>
+      <li><a href="https://documentation.onesignal.com/docs/en/managing-journeys#can-i-pause-a-journey">Managing Journeys</a> · <a href="https://docs.mixpanel.com/docs/cohort-sync/integrations/onesignal">Mixpanel cohort sync</a></li>
+    </ul>
+
+    <h3>Order of prompts</h3>
+    <ul>
+      <li>The push permission prompt is the only one OneSignal needs. It does not depend on your other permission prompts.</li>
+    </ul>
+
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Which of the three Journeys would you like to build first?</li>
+      <li>Does the app currently ask for push permission at launch?</li>
+      <li>How would you like users to enter the sign-up Journey: a Custom Event or a segment? A Journey uses one or the other.</li>
+      <li>How should we reach people who installed earlier and never signed up?</li>
+      <li>Are the Custom Events <code>signup_completed</code>, <code>coins_earned</code> and <code>event_joined</code> being sent to OneSignal yet? If not, is there a planned date?</li>
+      <li>Do you have a planned date for your backend to set the <code>WhatsApp_number</code> tag?</li>
+    </ol>
+  </div>
+
+  <div class="card" id="user-data">
+    <h2>2. More user data in OneSignal for personalisation<a class="anchor" href="#user-data" aria-label="Link to this section">#</a></h2>
+    <h3>Agreed</h3>
+    <ul>
+      <li>The coin balance is stored as a data tag and updated by your backend as it changes.</li>
+      <li>User properties in OneSignal are fixed. Any custom values are stored as data tags.</li>
+    </ul>
+    <h3>Proposed</h3>
+    <ul>
+      <li>Start with a small set of tags. Plan type (free or paid) would let the upgrade message target the right users.</li>
+      <li>Tags can be set from your backend through the API, or from the app with addTags after login.</li>
+      <li>Use tags for a user's current state, and Custom Events for things a user has just done.</li>
+      <li>Build up to five to ten tags, each tied to a message you plan to send.</li>
+      <li><a href="https://documentation.onesignal.com/docs/en/add-user-data-tags">Data tags</a></li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Which values would you like in the first set of tags? Please list the tag names and an example value for each.</li>
+      <li>Will the tags be set from your backend or from the app, and who will own this?</li>
+      <li>What are your three existing tags (company, office, dfc_trial_2026) used for?</li>
+    </ol>
+  </div>
+
+  <div class="card" id="email">
+    <h2>3. Starting email with Mixpanel cohorts<a class="anchor" href="#email" aria-label="Link to this section">#</a></h2>
+    <h3>Where we are</h3>
+    <ul>
+      <li>You mentioned one test send with a cohort has already worked.</li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Which emails have you sent so far?</li>
+      <li>What is the next email you would like to send, and when?</li>
+      <li>Is the user's email added after OneSignal.login is called?</li>
+      <li>How is it added: the SDK's addEmail method, or the API?</li>
+    </ol>
+  </div>
+
+  <div class="card" id="measurement">
+    <h2>4. Measurement framework<a class="anchor" href="#measurement" aria-label="Link to this section">#</a></h2>
+    <ul>
+      <li>Your message events already flow to Mixpanel, where you build your campaign reporting.</li>
+      <li>Our focus here is increasing the number of users with an External ID, so more of your users are matched between OneSignal and Mixpanel.</li>
+    </ul>
+    <h3>Questions for your engineers</h3>
+    <ol>
+      <li>Is <code>OneSignal.login</code> called before a user signs up? If so, what value is used?</li>
+      <li>After sign-up, is the External ID the same value as before, or is it replaced with the backend user ID?</li>
+    </ol>
+    <p><a href="https://documentation.onesignal.com/docs/en/users">Users and External ID</a></p>
+  </div>
+
+  <div class="card" id="monthly-report">
+    <h2>5. Automated monthly activity report for each user<a class="anchor" href="#monthly-report" aria-label="Link to this section">#</a></h2>
+    <ul>
+      <li>The report is an email to each user, built from your HTML template, with values filled in from data tags.</li>
+      <li>Your backend updates each user's data tags with that month's values.</li>
+      <li>On the last or first day of the month, your backend calls the Create message API with your email template's <code>template_id</code>.</li>
+      <li>Target users by External ID with <code>include_aliases</code> (up to 20,000 per call) and <code>target_channel</code> set to <code>email</code>, or send to a segment with <code>included_segments</code>.</li>
+      <li>To queue the send in advance, add <code>send_after</code> with a date up to 30 days ahead.</li>
+      <li><a href="https://documentation.onesignal.com/reference/email">Create message: Email</a> · <a href="https://documentation.onesignal.com/reference/create-message">Sending messages with the API</a></li>
+    </ul>
+    <h3>Questions for you</h3>
+    <ol>
+      <li>Could you share the HTML template?</li>
+      <li>Which values appear in the report? Please list them so we can agree the tag names.</li>
+      <li>Should it go out on the last day of the month or the first day of the next?</li>
+    </ol>
+  </div>
+
+  <div class="card" id="next-steps">
+    <h2>Next steps<a class="anchor" href="#next-steps" aria-label="Link to this section">#</a></h2>
+    <ul>
+      <li>The use cases and action items are in the <a href="https://docs.google.com/spreadsheets/d/1Jvr_1IySLyZxsXdgVr0o-9ofYZXwZXSCH4RsnyCN5Mc">shared tracker</a>.</li>
+      <li>Checkpoint 3 is planned for the week of 21 to 27 January.</li>
+    </ul>
+  </div>
+
+  <footer>Proposed flows and timings are suggestions for discussion and have not been tested on your app. Your team builds and configures; OneSignal guides, reviews and helps unblock. Jeff · support+jeff@onesignal.com</footer>
+</div>
+</body>
+</html>
