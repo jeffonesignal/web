@@ -53,6 +53,8 @@ footer{border-top:1px solid var(--line);margin-top:28px;padding-top:14px;color:v
           <li><a href="#journey-event">Event promotion with WhatsApp</a></li>
           <li><a href="#whatsapp">WhatsApp phone numbers</a></li>
           <li><a href="#one-time-sends">One-time sends</a></li>
+          <li><a href="#custom-events">Setting up the Custom Events</a></li>
+          <li><a href="#existing-installs">People who installed earlier</a></li>
         </ul>
       </li>
       <li><a href="#user-data">More user data for personalisation</a></li>
@@ -119,6 +121,31 @@ Exit when the user joins the event (event_joined)</div>
       <li><a href="https://documentation.onesignal.com/docs/en/managing-journeys#can-i-pause-a-journey">Managing Journeys</a> · <a href="https://docs.mixpanel.com/docs/cohort-sync/integrations/onesignal">Mixpanel cohort sync</a></li>
     </ul>
 
+    <h4 id="custom-events">Setting up the Custom Events<a class="anchor" href="#custom-events" aria-label="Link to this section">#</a></h4>
+    <p>The three Journeys use these Custom Events: <code>signup_completed</code>, <code>coins_earned</code> and <code>event_joined</code>. Your developers can set them up as follows.</p>
+    <ul>
+      <li>Send the event at the moment the action happens, from either place:
+        <ul>
+          <li>From the app, with the SDK's <code>trackEvent</code> method, passing the event name and properties. <a href="https://documentation.onesignal.com/docs/en/mobile-sdk-reference#trackevent">Mobile SDK reference</a></li>
+          <li>From your backend, with the Create Custom Events API. Each event needs the user's External ID. <a href="https://documentation.onesignal.com/reference/create-custom-events">Create Custom Events API</a></li>
+        </ul>
+      </li>
+      <li>Keep the event name fixed and put anything that varies in the properties. For example, send <code>coins_earned</code> with a <code>balance</code> property, not a different name per amount.</li>
+      <li>Check the events are arriving under Data &gt; Events &amp; conversions, in the Event Activity tab. You can filter by event name or External ID.</li>
+      <li>Once an event is arriving, it can be selected as a Journey's entry or exit rule. <a href="https://documentation.onesignal.com/docs/en/journeys-settings#entry-rules">Journey entry rules</a></li>
+      <li><a href="https://documentation.onesignal.com/docs/en/custom-events">Custom Events</a></li>
+    </ul>
+
+    <h4 id="existing-installs">Reaching people who installed earlier and never signed up<a class="anchor" href="#existing-installs" aria-label="Link to this section">#</a></h4>
+    <p>We propose a standalone in-app message for this group, separate from the sign-up Journey.</p>
+    <ul>
+      <li>In-app messages are shown to users in the audience who have the app, whether or not they have allowed push notifications.</li>
+      <li>Audience: a segment of users who have not signed up. One way is to have your backend set a tag such as <code>signed_up</code> on users who have, and target users without it.</li>
+      <li>Trigger: on app open. You choose how often it is shown.</li>
+      <li>A standalone in-app message can be shown to the same user more than once. An in-app message inside a Journey is shown once per user.</li>
+      <li><a href="https://documentation.onesignal.com/docs/en/in-app-messages-setup">In-app messages setup</a></li>
+    </ul>
+
     <h3>Order of prompts</h3>
     <ul>
       <li>The push permission prompt is the only one OneSignal needs. It does not depend on your other permission prompts.</li>
@@ -126,8 +153,8 @@ Exit when the user joins the event (event_joined)</div>
 
     <h3>Questions for you</h3>
     <ol>
-      <li>Which of the three Journeys would you like to build first?</li>
-      <!-- <li>Does the app currently ask for push permission at launch?</li> -->
+      <!-- <li>Which of the three Journeys would you like to build first?</li>
+      <li>Does the app currently ask for push permission at launch?</li> -->
       <!-- <li>How would you like users to enter the sign-up Journey: a Custom Event or a segment? A Journey uses one or the other.</li> -->
       <!-- <li>How should we reach people who installed earlier and never signed up?</li> -->
       <!-- <li>Are the Custom Events <code>signup_completed</code>, <code>coins_earned</code> and <code>event_joined</code> being sent to OneSignal yet? If not, is there a planned date?</li> -->
